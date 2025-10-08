@@ -1,0 +1,92 @@
+<!doctype html>
+]
+}
+
+// ----------------------------------------------------------------------------
+// Utilities: render works and filters
+const worksGrid = document.getElementById('worksGrid')
+const filtersEl = document.getElementById('filters')
+const postsEl = document.getElementById('posts')
+const timelineEl = document.getElementById('timeline')
+
+const types = Array.from(new Set(DATA.works.map(w=>w.type)))
+const allTypes = ['all', ...types]
+
+function makeFilterChips(){
+allTypes.forEach(t=>{
+const btn = document.createElement('button')
+btn.className='chip'+(t==='all'?' active':'')
+btn.textContent = t === 'all' ? 'All' : t[0].toUpperCase()+t.slice(1)
+btn.dataset.type = t
+btn.addEventListener('click', ()=>{
+document.querySelectorAll('.chip').forEach(c=>c.classList.remove('active'))
+btn.classList.add('active')
+renderWorks(t)
+})
+filtersEl.appendChild(btn)
+})
+}
+
+function renderWorks(filter='all'){
+worksGrid.innerHTML=''
+const items = DATA.works.filter(w=> filter==='all' ? true : w.type===filter)
+items.forEach(w=>{
+const el = document.createElement('article')
+el.className='work'
+el.innerHTML = `
+<img src="${w.image}" alt="${w.title}">
+<div class="meta">
+<h3 style="margin:0 0 .25rem">${w.title}</h3>
+<div style="color:var(--muted);font-size:.95rem">${w.desc}</div>
+<div class="tags" style="margin-top:.6rem"><span class="tag">${w.type}</span></div>
+<div style="margin-top:.6rem"><a class="btn" href="${w.url}">Open</a></div>
+</div>
+`
+worksGrid.appendChild(el)
+})
+}
+
+function renderPosts(){
+postsEl.innerHTML=''
+DATA.posts.forEach(p=>{
+const el = document.createElement('article')
+el.className='card'
+el.innerHTML = `<h3 style="margin:0 0 .5rem">${p.title}</h3><div style="color:var(--muted);font-size:.95rem">${p.date}</div><p style="color:var(--muted)">${p.excerpt}</p><a class="chip" href="${p.url}">Read</a>`
+postsEl.appendChild(el)
+})
+}
+
+function renderTimeline(){
+timelineEl.innerHTML=''
+DATA.timeline.forEach(s=>{
+const el = document.createElement('div')
+el.className='step'
+el.innerHTML = `<div class="dot">${s.date.split('-')[2] || '•'}</div><div class="content"><strong>${s.title}</strong><div style="color:var(--muted);margin-top:.4rem">${s.text}</div></div>`
+timelineEl.appendChild(el)
+})
+}
+
+// init
+makeFilterChips(); renderWorks(); renderPosts(); renderTimeline();
+
+// Footer year
+document.getElementById('year').textContent = new Date().getFullYear()
+
+// Mobile nav toggle (simple)
+const navToggle = document.querySelector('.nav-toggle')
+const nav = document.querySelector('nav')
+navToggle && navToggle.addEventListener('click', ()=>{
+if(nav.style.display==='block') nav.style.display=''
+else nav.style.display='block'
+})
+
+// Keyboard: quick filter with 1..9 keys (optional)
+document.addEventListener('keydown', (e)=>{
+if(document.activeElement.tagName==='INPUT' || document.activeElement.tagName==='TEXTAREA') return
+const key = String(e.key)
+if(key>='1' && key<='9'){
+const idx = Number(key)-1
+const chips = Array.from(document.querySelectorAll('.chip'))
+if(chips[idx]) chips[idx].click()
+}
+</html>
